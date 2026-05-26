@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Indicadores - Inicio</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f7fa;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #7a003c;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+
+    .bienvenida {
+      text-align: center;
+      max-width: 800px; /* Lo ensanchamos un poco para que el salto de línea luzca natural */
+      margin: 0 auto 40px auto; /* Reducido el margen de 400px a 40px para eliminar el gran espacio vacío */
+      color: #666;
+      font-size: 20px;
+      line-height: 1.6;
+    }
+
+    /* CONFIGURACIÓN DE CUADRÍCULA 2x4 */
+    .contenedor-botones {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* 4 columnas iguales */
+      gap: 20px; /* Espaciado uniforme entre los botones */
+      max-width: 1200px;
+      margin: 0 auto 50px auto;
+      padding: 50px;
+    }
+
+    /* Estilo unificado para los enlaces de los botones */
+    .boton-navegacion {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #7a003c;
+      color: white;
+      padding: 100px 15px; /* Ajustamos padding para balancear el tamaño de letra grande */
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 26px; /* Ajustado ligeramente para que quepan bien los nombres largos en las celdas */
+      font-weight: bold;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .boton-navegacion:hover {
+      background: #a00050;
+      color: white;
+      transform: translateY(-2px); /* Un pequeño efecto flotante al pasar el mouse */
+    }
+
+    
+    /* Adaptación para pantallas de tablets o celulares */
+    @media (max-width: 1024px) {
+      .contenedor-botones {
+        grid-template-columns: repeat(2, 1fr); /* Se convierte en 2x4 o 4x2 si la pantalla es chica */
+      }
+      .boton-navegacion {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dashboard de Indicadores</h1>
+  
+  <p class="bienvenida">
+    Bienvenida al sistema de monitoreo.<br>
+    Por favor, selecciona un departamento del menú <br>
+    inferior para visualizar sus indicadores y avances en tiempo real.
+  </p>
+
+  <div class="contenedor-botones">
+    <a href="Comunicaciones.html" class="boton-navegacion">Comunicaciones</a>
+    <a href="PPE.html" class="boton-navegacion">PPE</a>
+    <a href="REDES.html" class="boton-navegacion">Redes Comunitarias</a>
+    <a href="PEA.html" class="boton-navegacion">PEA</a>
+    <a href="Alianzas.html" class="boton-navegacion">Alianzas</a>
+    <a href="CAREM.html" class="boton-navegacion">CAREM</a>
+    <a href="SEAV.html" class="boton-navegacion">SEAV</a>
+    <a href="LM.html" class="boton-navegacion">LM</a>
+  </div>
+
+</body>
+</html>
