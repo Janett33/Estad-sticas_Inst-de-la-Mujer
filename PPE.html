@@ -306,7 +306,10 @@ function dibujarGraficaGlobal(datos) {
 
   if (chartGlobal) chartGlobal.destroy();
 
-  const etiquetas = datos.map(d => ajustarTexto(d.indicador, 45));
+
+
+//Agrega el número antes del texto del indicador
+  const etiquetas = datos.map((d, i) => ajustarTexto(`${i + 1}. ${d.indicador}`, 45));
   const avances = datos.map(d => d.avance);
   const pendientes = datos.map(d => {
     const faltante = d.meta - d.avance;
@@ -384,7 +387,9 @@ function llenarTabla(datos) {
   tbody.innerHTML = '';
   const ordenados = [...datos].sort((a, b) => a.porcentaje - b.porcentaje);
 
-  ordenados.forEach(d => {
+  //Agrega "i" aquí para llevar el conteo (0, 1, 2...)
+    
+  ordenados.forEach((d, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="text-align:left;">${d.indicador}</td>

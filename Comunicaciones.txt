@@ -365,6 +365,26 @@ function dibujarGraficaGlobal(datos) {
           position: 'top',
           labels: {
             boxWidth: 12
+
+}
+        },
+        // 🎯 AGREGA ESTE BLOQUE JUSTO AQUÍ ABAJO:
+        tooltip: {
+          callbacks: {
+            // 🚫 Esto elimina el título (el nombre largo del indicador) del letrero negro
+            title: function() {
+              return ''; 
+            },
+            // 💡 Esto asegura que solo se muestre el nombre del dataset y su valor
+            label: function(context) {
+              let label = context.dataset.label || '';
+              if (label) {
+                label += ': ';
+              }
+              if (context.parsed.x !== null) {
+                label += context.parsed.x;
+              }
+              return label;
           }
         }
       }

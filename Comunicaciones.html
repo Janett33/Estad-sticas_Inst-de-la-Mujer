@@ -52,7 +52,6 @@
     background: #2b2b2b;
   }
 
-  /*Código para entrar directo a los indicadores, tablas, etc. y no entrar a pantalla en blanco y luego seleccionar el banner */
   .dashboard {
     display: block; 
   }
@@ -111,20 +110,18 @@
     }
   }
 
-.boton-navegacion:hover {
-  background: #560485;
-  color: white;
-}
+  .boton-navegacion:hover {
+    background: #560485;
+    color: white;
+  }
 
-/* Para el botón del departamento actual */
-.boton-navegacion.activo {
-  background: #560485; /* El rojo más oscuro */
-}
-
+  /* Para el botón del departamento actual */
+  .boton-navegacion.activo {
+    background: #560485; /* El rojo más oscuro */
+  }
 </style>
 </head>
 <body>
-
 
 <h1>Dashboard de Indicadores</h1>
 
@@ -135,7 +132,6 @@
   <a href="REDES.html" class="boton-navegacion">Redes Comunitarias</a>
   <a href="PEA.html" class="boton-navegacion">PEA</a>
   <a href="Alianzas.html" class="boton-navegacion">Alianzas</a>
-
   <a href="CAREM.html" class="boton-navegacion">CAREM</a>
   <a href="SEAV.html" class="boton-navegacion">SEAV</a>
   <a href="LM.html" class="boton-navegacion">LM</a>
@@ -145,7 +141,25 @@
   <div class="resumen" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%;">
 
     <div class="tarjeta" style="min-width: 0;">
-      <h3 id="tituloDepartamento">Avance por Indicador</h3>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 id="tituloDepartamento" style="margin: 0;">Avance por Indicador</h3>
+        
+        <select id="filtroMes" onchange="cambiarMes()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; background: white; cursor: pointer; font-family: Arial, sans-serif;">
+          <option value="Acumulado">Acumulado de los meses</option>
+          <option value="Enero">Corte al mes de Enero</option>
+          <option value="Febrero">Corte al mes de Febrero</option>
+          <option value="Marzo">Corte al mes de Marzo</option>
+          <option value="Abril">Corte al mes de Abril</option>
+          <option value="Mayo">Corte al mes de Mayo</option>
+          <option value="Junio">Corte al mes de Junio</option>
+          <option value="Julio">Corte al mes de Julio</option>
+          <option value="Agosto">Corte al mes de Agosto</option>
+          <option value="Septiembre">Corte al mes de Septiembre</option>
+          <option value="Octubre">Corte al mes de Octubre</option>
+          <option value="Noviembre">Corte al mes de Noviembre</option>
+          <option value="Diciembre">Corte al mes de Diciembre</option>
+        </select>
+      </div>
       <div style="position: relative; width: 100%; height: 350px;">
         <canvas id="graficaGlobal"></canvas>
       </div>
@@ -163,10 +177,10 @@
     <p id="resumenSemaforo"></p>
   </div>
 
-  <table id="tablaIndicadores">
+  <table id="tablaIndicadores"> 
     <thead>
       <tr>
-        <th>Indicador</th>
+        <th>Indicadores ordenados del menor al mayor % de avance</th>
         <th>Meta</th>
         <th>Avance</th>
         <th>% Cumplimiento</th>
@@ -183,9 +197,14 @@ let chartGlobal;
 // URL CSV publicada desde Google Sheets
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS4UKwziQUxsEd_ti22klFAUjvsCKKZ4HpY59Yw_fHEKfvYjvr0AzN7fgv5OiIhzz9U6MjDSlOZW9kg/pub?gid=1060211011&single=true&output=csv';
 
+// Variable global para guardar los datos cargados del departamento actual
+let datosCompletosDelDepartamento = [];
+let departamentoActual = 'Comunicaciones'; // ⚠️ Cambiar este nombre según el archivo .html en el que estés trabajando
+
 // EJECUCIÓN INMEDIATA AL CARGAR LA PÁGINA
 window.onload = function() {
-  cargarDepartamento('Comunicaciones');
+  document.getElementById('filtroMes').value = 'Acumulado';
+  cargarDepartamento(departamentoActual);
 };
 
 function parseCSV(text) {
@@ -234,24 +253,39 @@ function cargarDepartamento(nombreDepartamento) {
     .then(response => response.text())
     .then(csv => {
       const filas = parseCSV(csv);
-      const datos = [];
+      datosCompletosDelDepartamento = []; 
 
       for (let i = 1; i < filas.length; i++) {
         const columns = filas[i];
-        if (columns.length < 4) continue;
+        if (columns.length < 3) continue;
 
         const departamento = (columns[0] || '').trim();
         const indicador = (columns[1] || '').trim();
         const meta = parseFloat((columns[2] || '0').replace(/,/g, '')) || 0;
-        const avance = parseFloat((columns[3] || '0').replace(/,/g, '')) || 0;
+
+        // Mapeo basado exactamente en tu tabla horizontal de 12 meses + acumulado
+        const mesesMapeados = {
+          'ENERO': parseFloat((columns[4] || '0').replace(/,/g, '')) || 0,
+          'FEBRERO': parseFloat((columns[5] || '0').replace(/,/g, '')) || 0,
+          'MARZO': parseFloat((columns[6] || '0').replace(/,/g, '')) || 0,
+          'ABRIL': parseFloat((columns[7] || '0').replace(/,/g, '')) || 0,
+          'MAYO': parseFloat((columns[8] || '0').replace(/,/g, '')) || 0,
+          'JUNIO': parseFloat((columns[9] || '0').replace(/,/g, '')) || 0,
+          'JULIO': parseFloat((columns[10] || '0').replace(/,/g, '')) || 0,
+          'AGOSTO': parseFloat((columns[11] || '0').replace(/,/g, '')) || 0,
+          'SEPTIEMBRE': parseFloat((columns[12] || '0').replace(/,/g, '')) || 0,
+          'OCTUBRE': parseFloat((columns[13] || '0').replace(/,/g, '')) || 0,
+          'NOVIEMBRE': parseFloat((columns[14] || '0').replace(/,/g, '')) || 0,
+          'DICIEMBRE': parseFloat((columns[15] || '0').replace(/,/g, '')) || 0,
+          'ACUMULADO': parseFloat((columns[16] || '0').replace(/,/g, '')) || 0
+        };
 
         if (departamento.toUpperCase() === nombreDepartamento.toUpperCase()) {
-          const porcentaje = meta > 0 ? (avance / meta) * 100 : 0;
-          datos.push({ indicador, meta, avance, porcentaje });
+          datosCompletosDelDepartamento.push({ indicador, meta, mesesMapeados });
         }
       }
 
-      mostrarDashboard(nombreDepartamento, datos);
+      filtrarYMostrar();
     })
     .catch(error => {
       console.error('Error al cargar datos:', error);
@@ -259,18 +293,31 @@ function cargarDepartamento(nombreDepartamento) {
     });
 }
 
-function mostrarDashboard(departamento, datos) {
-  if (datos.length === 0) {
-    alert('No se encontraron datos para ' + departamento);
-    return;
-  }
+function cambiarMes() {
+  filtrarYMostrar();
+}
 
-  document.getElementById('tituloDepartamento').textContent = 'Avance por Indicador - ' + departamento;
+function filtrarYMostrar() {
+  const mesSeleccionado = document.getElementById('filtroMes').value.toUpperCase();
+  
+  const datosFiltrados = datosCompletosDelDepartamento.map(d => {
+    const avanceDelMes = d.mesesMapeados[mesSeleccionado] || 0;
+    const porcentaje = d.meta > 0 ? (avanceDelMes / d.meta) * 100 : 0;
+    
+    return {
+      indicador: d.indicador,
+      meta: d.meta,
+      avance: avanceDelMes,
+      porcentaje: porcentaje
+    };
+  });
 
-  dibujarGraficaGlobal(datos);
-  llenarTabla(datos);
-  mostrarTop5(datos);
-  mostrarResumenSemaforo(datos);
+  document.getElementById('tituloDepartamento').textContent = 'Avance por Indicador - ' + departamentoActual;
+
+  dibujarGraficaGlobal(datosFiltrados);
+  llenarTabla(datosFiltrados);
+  mostrarTop5(datosFiltrados);
+  mostrarResumenSemaforo(datosFiltrados);
 }
 
 function ajustarTexto(texto, maxCaracteres) {
@@ -296,9 +343,6 @@ function dibujarGraficaGlobal(datos) {
 
   if (chartGlobal) chartGlobal.destroy();
 
-
-
-//Agrega el número antes del texto del indicador
   const etiquetas = datos.map((d, i) => ajustarTexto(`${i + 1}. ${d.indicador}`, 45));
   const avances = datos.map(d => d.avance);
   const pendientes = datos.map(d => {
@@ -320,9 +364,27 @@ function dibujarGraficaGlobal(datos) {
       labels: etiquetas,
       datasets: [
         {
-          label: 'Avance Real',
-          data: avances,
-          backgroundColor: coloresSemaforo,
+          label: 'Rezagados (<50%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#E74C3C' ? val : 0),
+          backgroundColor: '#E74C3C',
+          borderWidth: 0
+        },
+        {
+          label: 'En proceso (50%-79%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#F1C40F' ? val : 0),
+          backgroundColor: '#F1C40F',
+          borderWidth: 0
+        },
+        {
+          label: 'Cumpliendo (80%-100%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#2ECC71' ? val : 0),
+          backgroundColor: '#2ECC71',
+          borderWidth: 0
+        },
+        {
+          label: 'Meta sobrepasada (>100%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#3498DB' ? val : 0),
+          backgroundColor: '#3498DB',
           borderWidth: 0
         },
         {
@@ -366,6 +428,35 @@ function dibujarGraficaGlobal(datos) {
           labels: {
             boxWidth: 12
           }
+        },
+        // 🛠️ AQUÍ ESTÁ EL TRUCO PARA DEJAR EL RECUADRO FLOTANTE PERFECTO:
+        tooltip: {
+          mode: 'nearest',     // Enfocarse solo en el elemento más cercano al cursor
+          intersect: true,     // Activar el recuadro solo si tocas la barra directamente
+          callbacks: {
+            // Eliminamos el título repetitivo del tooltip
+            title: function() {
+              return '';
+            },
+            // Filtramos qué renglón se debe pintar en el recuadro negro
+            label: function(context) {
+              const datasetLabel = context.dataset.label || '';
+              const valorX = context.parsed.x;
+
+              // Condición especial: Si el valor es mayor a 0, muéstralo normalmente
+              if (valorX > 0) {
+                return `${datasetLabel}: ${valorX}`;
+              }
+
+              // Condición solicitada: Si el valor es 0, PERO el dataset es el de 'Rezagados', sí muéstralo
+              if (valorX === 0 && datasetLabel.includes('Rezagados')) {
+                return `${datasetLabel}: ${valorX}`;
+              }
+
+              // Para cualquier otro dataset que valga 0 (amarillos, verdes, azules invisibles), lo ocultamos
+              return null;
+            }
+          }
         }
       }
     }
@@ -377,8 +468,6 @@ function llenarTabla(datos) {
   tbody.innerHTML = '';
   const ordenados = [...datos].sort((a, b) => a.porcentaje - b.porcentaje);
 
-  //Agrega "i" aquí para llevar el conteo (0, 1, 2...)
-    
   ordenados.forEach((d, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -418,7 +507,7 @@ function mostrarResumenSemaforo(datos) {
     🔴 Rezagados: <strong>${rojo}</strong><br>
     🟡 En proceso: <strong>${amarillo}</strong><br>
     🟢 Cumpliendo: <strong>${verde}</strong><br>
-    🔵 Meta superada: <strong>${azul}</strong>
+    🔵 Meta sobrepasada: <strong>${azul}</strong>
   `;
 }
 
