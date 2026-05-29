@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - Comunicaciones</title>
+<title>Dashboard - LM</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -11,13 +11,13 @@
   body {
     font-family: Arial, sans-serif;
     margin: 20px;
-    background: #f5f7fa;
+    background: #f0d9ff;
     color: #333;
   }
 
   h1 {
     text-align: center;
-    color: #7a003c;
+    color: #560485;
   }
 
   .contenedor-botones {
@@ -28,7 +28,7 @@
   /* botones tipo enlace */
   .boton-navegacion {
     display: inline-block;
-    background: #7a003c;
+    background: #7A009E;
     color: white;
     border: none;
     padding: 12px 20px;
@@ -41,12 +41,12 @@
   }
 
   .boton-navegacion:hover {
-    background: #a00050;
+    background: #560485;
     color: white;
   }
 
   .boton-inicio {
-    background: #4a4a4a; /* Un color gris oscuro distinguible para volver al menú */
+    background: #d43987; /* Un color rosa mexicano distinguible para volver al menú */
   }
   .boton-inicio:hover {
     background: #2b2b2b;
@@ -73,7 +73,7 @@
 
   .tarjeta h3 {
     margin-top: 0;
-    color: #7a003c;
+    color: #d43987;
   }
 
   table {
@@ -86,7 +86,7 @@
   }
 
   th {
-    background: #7a003c;
+    background: #560485;
     color: white;
     padding: 12px;
   }
@@ -112,20 +112,19 @@
   }
 
 .boton-navegacion:hover {
-  background: #a00050;
+  background: #560485;
   color: white;
 }
 
 /* Para el botón del departamento actual */
 .boton-navegacion.activo {
-  background: #a00050; /* rojo más oscuro */
+  background: #560485; /* El rojo más oscuro */
 }
-
-
 
 </style>
 </head>
 <body>
+
 
 <h1>Dashboard de Indicadores</h1>
 
@@ -297,7 +296,10 @@ function dibujarGraficaGlobal(datos) {
 
   if (chartGlobal) chartGlobal.destroy();
 
-  const etiquetas = datos.map(d => ajustarTexto(d.indicador, 45));
+
+
+//Agrega el número antes del texto del indicador
+  const etiquetas = datos.map((d, i) => ajustarTexto(`${i + 1}. ${d.indicador}`, 45));
   const avances = datos.map(d => d.avance);
   const pendientes = datos.map(d => {
     const faltante = d.meta - d.avance;
@@ -375,7 +377,9 @@ function llenarTabla(datos) {
   tbody.innerHTML = '';
   const ordenados = [...datos].sort((a, b) => a.porcentaje - b.porcentaje);
 
-  ordenados.forEach(d => {
+  //Agrega "i" aquí para llevar el conteo (0, 1, 2...)
+    
+  ordenados.forEach((d, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="text-align:left;">${d.indicador}</td>
