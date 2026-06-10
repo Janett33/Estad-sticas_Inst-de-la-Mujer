@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - LM</title>
+<title>Dashboard - Comunicaciones</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -25,7 +25,6 @@
     margin-bottom: 30px;
   }
 
-  /* botones tipo enlace */
   .boton-navegacion {
     display: inline-block;
     background: #7A009E;
@@ -46,13 +45,12 @@
   }
 
   .boton-inicio {
-    background: #d43987; /* Un color rosa mexicano distinguible para volver al menú */
+    background: #d43987; 
   }
   .boton-inicio:hover {
     background: #2b2b2b;
   }
 
-  /*Código para entrar directo a los indicadores, tablas, etc. y no entrar a pantalla en blanco y luego seleccionar el banner */
   .dashboard {
     display: block; 
   }
@@ -111,22 +109,38 @@
     }
   }
 
-.boton-navegacion:hover {
-  background: #560485;
-  color: white;
-}
+  .boton-navegacion.activo {
+    background: #560485; 
+  }
 
-/* Para el botón del departamento actual */
-.boton-navegacion.activo {
-  background: #560485; /* El rojo más oscuro */
-}
-
+  /* ESTRATEGIA ESCALERA AUTOMÁTICA */
+  .nivel-componente {
+    font-size: 15px;
+    font-weight: bold;
+    padding-left: 15px !important;
+    color: #560485;
+    background-color: #f7efff; /* Fondo sutil para distinguir bloques */
+  }
+  
+  .nivel-subcomponente {
+    font-size: 14px;
+    font-weight: bold;
+    padding-left: 35px !important; 
+    color: #444;
+    background-color: #fcf8ff;
+  }
+  
+  .nivel-subsubcomponente {
+    font-size: 13px;
+    font-style: italic;
+    padding-left: 55px !important; 
+    color: #666;
+  }
 </style>
 </head>
 <body>
 
-
-<h1>Dashboard de Indicadores</h1>
+<h1>Dashboard de Entregables</h1>
 
 <div class="contenedor-botones">
   <a href="index.html" class="boton-navegacion boton-inicio">🏠 Inicio</a>
@@ -135,7 +149,6 @@
   <a href="REDES.html" class="boton-navegacion">Redes Comunitarias</a>
   <a href="PEA.html" class="boton-navegacion">PEA</a>
   <a href="Alianzas.html" class="boton-navegacion">Alianzas</a>
-
   <a href="CAREM.html" class="boton-navegacion">CAREM</a>
   <a href="SEAV.html" class="boton-navegacion">SEAV</a>
   <a href="LM.html" class="boton-navegacion">LM</a>
@@ -145,14 +158,32 @@
   <div class="resumen" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%;">
 
     <div class="tarjeta" style="min-width: 0;">
-      <h3 id="tituloDepartamento">Avance por Indicador</h3>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 id="tituloDepartamento" style="margin: 0;">Avance por Entregable</h3>
+        
+        <select id="filtroMes" onchange="cambiarMes()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; background: white; cursor: pointer; font-family: Arial, sans-serif;">
+          <option value="Acumulado">Acumulado de los meses</option>
+          <option value="Enero">Corte al mes de Enero</option>
+          <option value="Febrero">Corte al mes de Febrero</option>
+          <option value="Marzo">Corte al mes de Marzo</option>
+          <option value="Abril">Corte al mes de Abril</option>
+          <option value="Mayo">Corte al mes de Mayo</option>
+          <option value="Junio">Corte al mes de Junio</option>
+          <option value="Julio">Corte al mes de Julio</option>
+          <option value="Agosto">Corte al mes de Agosto</option>
+          <option value="Septiembre">Corte al mes de Septiembre</option>
+          <option value="Octubre">Corte al mes de Octubre</option>
+          <option value="Noviembre">Corte al mes de Noviembre</option>
+          <option value="Diciembre">Corte al mes de Diciembre</option>
+        </select>
+      </div>
       <div style="position: relative; width: 100%; height: 350px;">
         <canvas id="graficaGlobal"></canvas>
       </div>
     </div>
 
     <div class="tarjeta" style="min-width: 0;">
-      <h3>Top 5 Indicadores con Menor Avance</h3>
+      <h3>Top 5 Entregables con Menor Avance</h3>
       <ul id="listaTop5" style="padding-left: 20px; margin: 0; word-break: break-word; white-space: normal;"></ul>
     </div>
 
@@ -163,10 +194,10 @@
     <p id="resumenSemaforo"></p>
   </div>
 
-  <table id="tablaIndicadores">
+  <table id="tablaIndicadores"> 
     <thead>
       <tr>
-        <th>Indicador</th>
+        <th>Entregables</th>
         <th>Meta</th>
         <th>Avance</th>
         <th>% Cumplimiento</th>
@@ -180,12 +211,14 @@
 <script>
 let chartGlobal;
 
-// URL CSV publicada desde Google Sheets
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS4UKwziQUxsEd_ti22klFAUjvsCKKZ4HpY59Yw_fHEKfvYjvr0AzN7fgv5OiIhzz9U6MjDSlOZW9kg/pub?gid=1060211011&single=true&output=csv';
 
-// EJECUCIÓN INMEDIATA AL CARGAR LA PÁGINA
+let datosCompletosDelDepartamento = [];
+let departamentoActual = 'Comunicaciones'; 
+
 window.onload = function() {
-  cargarDepartamento('Comunicaciones');
+  document.getElementById('filtroMes').value = 'Acumulado';
+  cargarDepartamento(departamentoActual);
 };
 
 function parseCSV(text) {
@@ -234,43 +267,118 @@ function cargarDepartamento(nombreDepartamento) {
     .then(response => response.text())
     .then(csv => {
       const filas = parseCSV(csv);
-      const datos = [];
+      datosCompletosDelDepartamento = []; 
+
+      let ultimoDepartamentoValido = "";
+      let ultimoComponenteValido = "";
+      let ultimoSubcomponenteValido = "";
 
       for (let i = 1; i < filas.length; i++) {
         const columns = filas[i];
-        if (columns.length < 4) continue;
+        
+        // Verificación básica de existencia de columnas mínimas
+        if (!columns || columns.length < 4) continue; 
 
-        const departamento = (columns[0] || '').trim();
-        const indicador = (columns[1] || '').trim();
-        const meta = parseFloat((columns[2] || '0').replace(/,/g, '')) || 0;
-        const avance = parseFloat((columns[3] || '0').replace(/,/g, '')) || 0;
-
-        if (departamento.toUpperCase() === nombreDepartamento.toUpperCase()) {
-          const porcentaje = meta > 0 ? (avance / meta) * 100 : 0;
-          datos.push({ indicador, meta, avance, porcentaje });
+        // 1. Memoria persistente para el Departamento (Columna A)
+        let deptoCelda = (columns[0] || '').trim();
+        if (deptoCelda !== "" && deptoCelda !== "undefined") {
+          ultimoDepartamentoValido = deptoCelda;
         }
+
+        // Si la fila actual no pertenece al departamento que estamos cargando, saltamos por completo
+        if (ultimoDepartamentoValido.toUpperCase() !== nombreDepartamento.toUpperCase()) {
+          continue;
+        }
+
+        // 2. Memoria persistente para el Componente (Columna B)
+        let compCelda = (columns[1] || '').trim();
+        if (compCelda !== "" && compCelda !== "undefined") {
+          ultimoComponenteValido = compCelda;
+        }
+        
+        // 3. Memoria persistente para la Actividad / Subcomponente (Columna C)
+        let subCelda = (columns[2] || '').trim();
+        if (subCelda !== "" && subCelda !== "undefined") {
+          ultimoSubcomponenteValido = subCelda;
+        }
+
+        // 4. Nombre del Entregable (Columna D)
+        const indicador = (columns[3] || '').trim(); 
+        if (!indicador || indicador === "undefined" || indicador.toLowerCase() === "entregables") {
+          continue; 
+        }
+
+        // 5. Meta (Columna E)
+        const meta = parseFloat((columns[4] || '0').replace(/,/g, '')) || 0;
+
+        // Extractor seguro de valores mensuales limpiando cualquier carácter extraño
+        const extraerValor = (index) => {
+          if (index >= columns.length) return 0;
+          let celdaTexto = (columns[index] || '0').trim();
+          if (!celdaTexto || celdaTexto === "undefined") return 0;
+          return parseFloat(celdaTexto.replace(/,/g, '')) || 0;
+        };
+
+        const mesesMapeados = {
+          'ENERO': extraerValor(6),
+          'FEBRERO': extraerValor(7),
+          'MARZO': extraerValor(8),
+          'ABRIL': extraerValor(9),
+          'MAYO': extraerValor(10),
+          'JUNIO': extraerValor(11),
+          'JULIO': extraerValor(12),
+          'AGOSTO': extraerValor(13),
+          'SEPTIEMBRE': extraerValor(14),
+          'OCTUBRE': extraerValor(15),
+          'NOVIEMBRE': extraerValor(16),
+          'DICIEMBRE': extraerValor(17),
+          'ACUMULADO': extraerValor(18) // Columna S
+        };
+
+        datosCompletosDelDepartamento.push({ 
+          indicador, 
+          meta, 
+          mesesMapeados,
+          componenteBase: ultimoComponenteValido,
+          subcomponenteBase: ultimoSubcomponenteValido
+        });
       }
 
-      mostrarDashboard(nombreDepartamento, datos);
+      filtrarYMostrar();
     })
     .catch(error => {
       console.error('Error al cargar datos:', error);
-      alert('No se pudieron cargar los datos.');
+      alert('No se pudieron procesar las filas del departamento.');
     });
 }
 
-function mostrarDashboard(departamento, datos) {
-  if (datos.length === 0) {
-    alert('No se encontraron datos para ' + departamento);
-    return;
-  }
+function cambiarMes() {
+  filtrarYMostrar();
+}
 
-  document.getElementById('tituloDepartamento').textContent = 'Avance por Indicador - ' + departamento;
+function filtrarYMostrar() {
+  const mesSeleccionado = document.getElementById('filtroMes').value.toUpperCase();
+  
+  const datosFiltrados = datosCompletosDelDepartamento.map(d => {
+    const avanceDelMes = d.mesesMapeados[mesSeleccionado] || 0;
+    const porcentaje = d.meta > 0 ? (avanceDelMes / d.meta) * 100 : 0;
+    
+    return {
+      indicador: d.indicador,
+      meta: d.meta,
+      avance: avanceDelMes,
+      porcentaje: porcentaje,
+      componenteBase: d.componenteBase,
+      subcomponenteBase: d.subcomponenteBase
+    };
+  });
 
-  dibujarGraficaGlobal(datos);
-  llenarTabla(datos);
-  mostrarTop5(datos);
-  mostrarResumenSemaforo(datos);
+  document.getElementById('tituloDepartamento').textContent = 'Avance por Entregable - ' + departamentoActual;
+
+  dibujarGraficaGlobal(datosFiltrados);
+  llenarTabla(datosFiltrados);
+  mostrarTop5(datosFiltrados);
+  mostrarResumenSemaforo(datosFiltrados);
 }
 
 function ajustarTexto(texto, maxCaracteres) {
@@ -296,22 +404,22 @@ function dibujarGraficaGlobal(datos) {
 
   if (chartGlobal) chartGlobal.destroy();
 
+  // Para la gráfica bar/top 5 mantenemos la ordenación analítica de avance por entregable
+  const datosOrdenadosParaGrafica = [...datos].sort((a, b) => a.porcentaje - b.porcentaje);
 
-
-//Agrega el número antes del texto del indicador
-  const etiquetas = datos.map((d, i) => ajustarTexto(`${i + 1}. ${d.indicador}`, 45));
-  const avances = datos.map(d => d.avance);
-  const pendientes = datos.map(d => {
+  const etiquetas = datosOrdenadosParaGrafica.map((d, i) => ajustarTexto(`${i + 1}. ${d.indicador}`, 45));
+  const avances = datosOrdenadosParaGrafica.map(d => d.avance);
+  const pendientes = datosOrdenadosParaGrafica.map(d => {
     const faltante = d.meta - d.avance;
     return faltante > 0 ? faltante : 0;
   });
 
-  const coloresSemaforo = datos.map(d => {
+  const coloresSemaforo = datosOrdenadosParaGrafica.map(d => {
     const porc = d.porcentaje;
-    if (porc < 50) return '#E74C3C'; // Rojo
-    if (porc < 80) return '#F1C40F'; // Amarillo
-    if (porc <= 100) return '#2ECC71'; // Verde
-    return '#3498DB'; // Azul
+    if (porc < 50) return '#E74C3C'; 
+    if (porc < 80) return '#F1C40F'; 
+    if (porc <= 100) return '#2ECC71'; 
+    return '#3498DB'; 
   });
 
   chartGlobal = new Chart(ctx, {
@@ -320,9 +428,27 @@ function dibujarGraficaGlobal(datos) {
       labels: etiquetas,
       datasets: [
         {
-          label: 'Avance Real',
-          data: avances,
-          backgroundColor: coloresSemaforo,
+          label: 'Rezagados (<50%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#E74C3C' ? val : 0),
+          backgroundColor: '#E74C3C',
+          borderWidth: 0
+        },
+        {
+          label: 'En proceso (50%-79%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#F1C40F' ? val : 0),
+          backgroundColor: '#F1C40F',
+          borderWidth: 0
+        },
+        {
+          label: 'Cumpliendo (80%-100%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#2ECC71' ? val : 0),
+          backgroundColor: '#2ECC71',
+          borderWidth: 0
+        },
+        {
+          label: 'Meta sobrepasada (>100%)',
+          data: avances.map((val, idx) => coloresSemaforo[idx] === '#3498DB' ? val : 0),
+          backgroundColor: '#3498DB',
           borderWidth: 0
         },
         {
@@ -365,26 +491,19 @@ function dibujarGraficaGlobal(datos) {
           position: 'top',
           labels: {
             boxWidth: 12
-
-}
+          }
         },
-        // 🎯 AGREGA ESTE BLOQUE JUSTO AQUÍ ABAJO:
         tooltip: {
+          mode: 'nearest',
+          intersect: true,
           callbacks: {
-            // 🚫 Esto elimina el título (el nombre largo del indicador) del letrero negro
-            title: function() {
-              return ''; 
-            },
-            // 💡 Esto asegura que solo se muestre el nombre del dataset y su valor
+            title: function() { return ''; },
             label: function(context) {
-              let label = context.dataset.label || '';
-              if (label) {
-                label += ': ';
-              }
-              if (context.parsed.x !== null) {
-                label += context.parsed.x;
-              }
-              return label;
+              const datasetLabel = context.dataset.label || '';
+              const valorX = context.parsed.x;
+              if (valorX > 0) return `${datasetLabel}: ${valorX}`;
+              return null;
+            }
           }
         }
       }
@@ -392,23 +511,54 @@ function dibujarGraficaGlobal(datos) {
   });
 }
 
+// DETECTOR DE CAMBIOS AUTOMÁTICO PARA TABLAS INFINITAS Y DINÁMICAS
 function llenarTabla(datos) {
   const tbody = document.querySelector('#tablaIndicadores tbody');
   tbody.innerHTML = '';
-  const ordenados = [...datos].sort((a, b) => a.porcentaje - b.porcentaje);
 
-  //Agrega "i" aquí para llevar el conteo (0, 1, 2...)
-    
-  ordenados.forEach((d, i) => {
+  let ultimoComponentePintado = "";
+  let ultimoSubcomponentePintado = "";
+  let contadorEntregableGlobal = 1;
+
+  // IMPORTANTE: En la tabla ya NO ordenamos por porcentaje global, recorremos en el orden natural del Excel 
+  // para que se mantengan los entregables agrupados bajo su respectivo componente y subcomponente.
+  datos.forEach((d) => {
+
+    // 1. ¿Cambió el Componente o es el primero? Detecta automáticamente y crea la fila estructural superior
+    if (d.componenteBase && d.componenteBase !== ultimoComponentePintado) {
+      const trComp = document.createElement('tr');
+      trComp.innerHTML = `
+        <td style="text-align:left;" class="nivel-componente">${d.componenteBase}</td>
+        <td>-</td><td>-</td><td>-</td><td>-</td>
+      `;
+      tbody.appendChild(trComp);
+      ultimoComponentePintado = d.componenteBase;
+      ultimoSubcomponentePintado = ""; // Al cambiar de componente, reiniciamos el rastreo de subcomponentes
+    }
+
+    // 2. ¿Cambió la Actividad/Subcomponente dentro de este bloque? Crea la fila intermedia automáticamente
+    if (d.subcomponenteBase && d.subcomponenteBase !== ultimoSubcomponentePintado) {
+      const trSub = document.createElement('tr');
+      trSub.innerHTML = `
+        <td style="text-align:left;" class="nivel-subcomponente">${d.subcomponenteBase}</td>
+        <td>-</td><td>-</td><td>-</td><td>-</td>
+      `;
+      tbody.appendChild(trSub);
+      ultimoSubcomponentePintado = d.subcomponenteBase;
+    }
+
+    // 3. Pintamos el Entregable (siempre con sangría nivel 3 en escalera)
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td style="text-align:left;">${d.indicador}</td>
+      <td style="text-align:left;" class="nivel-subsubcomponente"><strong>${contadorEntregableGlobal}.</strong> ${d.indicador}</td>
       <td>${d.meta}</td>
       <td>${d.avance}</td>
       <td>${d.porcentaje.toFixed(1)}%</td>
       <td class="estado">${obtenerEstado(d.porcentaje)}</td>
     `;
     tbody.appendChild(tr);
+    
+    contadorEntregableGlobal++;
   });
 }
 
@@ -438,7 +588,7 @@ function mostrarResumenSemaforo(datos) {
     🔴 Rezagados: <strong>${rojo}</strong><br>
     🟡 En proceso: <strong>${amarillo}</strong><br>
     🟢 Cumpliendo: <strong>${verde}</strong><br>
-    🔵 Meta superada: <strong>${azul}</strong>
+    🔵 Meta sobrepasada: <strong>${azul}</strong>
   `;
 }
 
